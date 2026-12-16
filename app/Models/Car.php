@@ -4,16 +4,54 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Car extends Model
 {
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'body_type', 'description', 'release_date', 'image_path',
+        'user_id', 'name', 'body_type', 'description', 'release_date', 'image_path',
     ];
+
+    // Проверка прав на уровне модели через замыкания
+    protected static function booted(): void
+    {
+        // Защита при обновлении объекта
+        static::updating(function (Car $car) {
+            if (auth()->check()) {
+                $user = auth()->user();
+                // Если не админ и не владелец — блокируем на уровне модели
+                if (!$user->isAdmin() && $car->getOriginal('user_id') !== $user->id) {
+                    abort(403, 'Запрещено: вы не являетесь владельцем этого объекта (Model Level).');
+                }
+            }
+        });
+
+        // Защита при удалении объекта
+        static::deleting(function (Car $car) {
+            if (auth()->check()) {
+                $user = auth()->user();
+                if (!$user->isAdmin() && $car->user_id !== $user->id) {
+                    abort(403, 'Запрещено: вы не являетесь владельцем этого объекта (Model Level).');
+                }
+            }
+        });
+    }
+
+    // Связь с владельцем
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+    
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class)->latest();
+    }
 
     protected function releaseDate(): Attribute
     {
