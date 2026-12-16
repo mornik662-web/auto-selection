@@ -17,13 +17,47 @@
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="nav me-auto">
+        <ul class="navbar-nav me-auto">
           <li class="nav-item">
-            <a class="nav-link {{ request()->routeIs('cars.index') ? 'active' : '' }}" href="{{ route('cars.index') }}">Автомобили</a>
+            <a class="nav-link {{ request()->routeIs('cars.index') ? 'active' : '' }}" href="{{ route('cars.index') }}">Все автомобили</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">Пользователи</a>
+          </li>
+          @auth
+            <li class="nav-item">
+              <a class="nav-link {{ request()->is('users/' . Auth::user()->username . '/cars') ? 'active' : '' }}" 
+                 href="{{ route('users.cars', Auth::user()->username) }}">Мой гараж</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ request()->routeIs('feed') ? 'active' : '' }}" 
+                 href="{{ route('feed') }}">Лента друзей</a>
+            </li>
+          @endauth
         </ul>
-        <a href="{{ route('cars.create') }}" class="btn btn-primary">Добавить</a>
+
+        <div class="d-flex align-items-center gap-2">
+          @auth
+            <a href="{{ route('cars.create') }}" class="btn btn-primary btn-sm">Добавить</a>
+
+            <span class="text-body-secondary small ms-2">
+              {{ Auth::user()->name }} (<strong>{{ Auth::user()->username }}</strong>)
+              @if (Auth::user()->isAdmin())
+                <span class="badge bg-danger ms-1">Админ</span>
+              @endif
+            </span>
+
+            <form method="POST" action="{{ route('logout') }}" class="d-inline ms-2">
+              @csrf
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Выйти</button>
+            </form>
+          @else
+            <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm">Войти</a>
+            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Регистрация</a>
+          @endauth
+        </div>
       </div>
     </div>
   </nav>

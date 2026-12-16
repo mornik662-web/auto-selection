@@ -1,4 +1,4 @@
-// ---------- Палитра из ЛР №1 ----------
+
 $color-bg: #14161a;
 $color-header-bg: #1b1e23;
 $color-footer-bg: #17191d;
@@ -14,7 +14,7 @@ $card-color-steps: 5;
 $card-hue-step: 40deg;
 $card-title-boost: 12%;
 
-// ---------- Брейкпоинты: 6 стандартных + собственный xxxl для широких экранов ----------
+
 $grid-breakpoints: (
   xs: 0,
   sm: 576px,
@@ -34,7 +34,7 @@ $container-max-widths: (
   xxxl: 1440px
 );
 
-// ---------- Переопределение переменных Bootstrap (тёмная тема) ----------
+
 $primary: $color-accent;
 $font-family-sans-serif: "Segoe UI", Arial, sans-serif;
 
