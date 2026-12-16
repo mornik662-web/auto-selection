@@ -3,21 +3,32 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Создаем администратора
+        User::create([
+            'name' => 'Администратор',
+            'username' => 'admin',
+            'email' => 'admin@example.com',
+            'password' => Hash::make('password'),
+            'is_admin' => true,
         ]);
+
+        // Создаем обычного пользователя
+        User::create([
+            'name' => 'Обычный Водитель',
+            'username' => 'driver',
+            'email' => 'driver@example.com',
+            'password' => Hash::make('password'),
+            'is_admin' => false,
+        ]);
+
+        // Создаем машины, привязанные к водителю
+        $this->call(CarSeeder::class);
     }
 }
